@@ -652,12 +652,10 @@ body {
 }
 
 .reg-corner {
-  position: absolute;
-  left: 0.55cm;
-  bottom: 0.38cm;
+  margin-top: 8px;
   font-size: 9.8pt;
   line-height: 1.4;
-  z-index: 2;
+  text-align: left;
 }
 
 .reg-lbl {

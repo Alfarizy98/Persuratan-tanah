@@ -118,7 +118,7 @@
     `;
   }
 
-  function wrapPage(innerHtml, settings, penutup = {}, labelNo = 'Nomor') {
+  function wrapPage(innerHtml, settings) {
     const wm = settings?.logo_watermark || DEFAULT_WATERMARK_SVG;
     return `
       <div class="sheet-page">
@@ -132,7 +132,6 @@
             <div class="sheet-content">
               ${innerHtml}
             </div>
-            ${renderRegCorner(penutup, labelNo)}
           </div>
         </div>
       </div>
@@ -190,8 +189,9 @@
       ${renderSignAndWitnesses(data, settings)}
 
       ${renderFooterKades(settings, true)}
+      ${renderRegCorner(data.penutup, 'No')}
     `;
-    return wrapPage(body, settings, data.penutup, 'No');
+    return wrapPage(body, settings);
   }
 
   function renderHibah(data, settings) {
@@ -237,8 +237,9 @@
       ${renderSignAndWitnesses(data, settings)}
 
       ${renderFooterKades(settings, true)}
+      ${renderRegCorner(data.penutup, 'No')}
     `;
-    return wrapPage(body, settings, data.penutup, 'No');
+    return wrapPage(body, settings);
   }
 
   function renderSporadik(data, settings) {
@@ -301,8 +302,9 @@
       </div>
 
       ${renderFooterKades(settings, false)}
+      ${renderRegCorner(data.penutup, 'Nomor')}
     `;
-    return wrapPage(body, settings, data.penutup, 'Nomor');
+    return wrapPage(body, settings);
   }
 
   function renderLetter(jenis, data, settings) {
