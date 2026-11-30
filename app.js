@@ -63,7 +63,7 @@
           ],
       penutup: {
         tempat: s.desa || 'Tobadak',
-        tanggal: today,
+        tanggal: U.formatTanggalSurat(today),
         no_reg: '',
         tgl_reg: ''
       }
@@ -130,7 +130,7 @@
         ${renderField('Nama Lengkap', `${prefix}.nama`, { placeholder: 'Otomatis kapital di surat' })}
         <div class="field-grid-2">
           ${renderField('Tempat Lahir', `${prefix}.tempat_lahir`)}
-          ${renderField('Tanggal Lahir', `${prefix}.tanggal_lahir`, { type: 'date' })}
+          ${renderField('Tanggal Lahir', `${prefix}.tanggal_lahir`, { placeholder: 'Contoh: 03/Mei/90' })}
         </div>
         <div class="field-grid-2">
           ${renderField('NIK (16 digit)', `${prefix}.nik`, { maxlength: 16, isNik: true, placeholder: '16 digit angka' })}
@@ -261,7 +261,7 @@
     // Step 4: Penutup
     return `
       ${renderField('Tempat Surat', 'penutup.tempat')}
-      ${renderField('Tanggal Surat', 'penutup.tanggal', { type: 'date' })}
+      ${renderField('Tanggal Surat', 'penutup.tanggal', { placeholder: 'Contoh: 30/November/26' })}
       <hr style="border:0; border-top:1px solid var(--border); margin:0.75rem 0;" />
       <div class="field-grid-2">
         ${renderField('Nomor Registrasi (opsional)', 'penutup.no_reg', { placeholder: 'Contoh: 140/012/TBD/XI/2026' })}

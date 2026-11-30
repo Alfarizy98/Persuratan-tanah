@@ -63,6 +63,14 @@
       d = dd;
       m = mm;
       y = yy <= 49 ? 2000 + yy : 1900 + yy;
+    } else if (/^\d{1,2}\/[A-Za-z]+\/(\d{2}|\d{4})$/.test(s)) {
+      const [ddStr, monStr, yyStr] = s.split('/');
+      const bulanIdx = BULAN_ID.findIndex((b) => b.toLowerCase() === monStr.toLowerCase());
+      if (bulanIdx === -1) return null;
+      d = Number(ddStr);
+      m = bulanIdx + 1;
+      const yyNum = Number(yyStr);
+      y = yyStr.length === 2 ? (yyNum <= 49 ? 2000 + yyNum : 1900 + yyNum) : yyNum;
     } else {
       return null;
     }

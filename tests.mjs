@@ -27,6 +27,9 @@ test('format tanggal surat dan tanggal lahir', () => {
   assert.equal(U.formatTanggalSurat('2026-11-16'), '16/November/26');
   assert.equal(U.formatTanggalLahir('1990-05-03'), '03/Mei/90');
   assert.equal(U.formatTanggalSurat('30/11/26'), '30/November/26');
+  assert.equal(U.formatTanggalLahir('03/Mei/90'), '03/Mei/90');
+  assert.deepEqual(U.parseDateParts('03/Mei/90'), { y: 1990, m: 5, d: 3 });
+  assert.deepEqual(U.parseDateParts('30/November/26'), { y: 2026, m: 11, d: 30 });
 });
 
 test('validasi NIK tepat 16 digit angka', () => {
