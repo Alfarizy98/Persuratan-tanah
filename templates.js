@@ -90,7 +90,7 @@
         <div class="kades-block kades-centered">
           <div class="reg-plain">
             <div><span class="reg-lbl">No</span>: ${noReg ? U.escapeHtml(noReg) : '..............................'}</div>
-            <div><span class="reg-lbl">Tanggal</span>: ${tglReg ? U.escapeHtml(tglReg) : '....../....../......'}</div>
+            <div><span class="reg-lbl">Tanggal</span>: ${tglReg ? U.escapeHtml(tglReg) : '..............................'}</div>
           </div>
           <div class="kades-sign">
             <div>Mengetahui</div>
@@ -105,7 +105,7 @@
       <div class="kades-block">
         <div class="reg-box">
           <div>Nomor &nbsp;&nbsp;&nbsp;: ${noReg ? U.escapeHtml(noReg) : '..............................'}</div>
-          <div>Tanggal &nbsp;: ${tglReg ? U.escapeHtml(tglReg) : '....../....../......'}</div>
+          <div>Tanggal &nbsp;: ${tglReg ? U.escapeHtml(tglReg) : '..............................'}</div>
         </div>
         <div class="kades-sign">
           <div>Mengetahui,</div>
