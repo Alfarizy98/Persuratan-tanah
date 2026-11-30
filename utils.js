@@ -71,6 +71,14 @@
       m = bulanIdx + 1;
       const yyNum = Number(yyStr);
       y = yyStr.length === 2 ? (yyNum <= 49 ? 2000 + yyNum : 1900 + yyNum) : yyNum;
+    } else if (/^\d{1,2}\s+[A-Za-z]+\s+(\d{2}|\d{4})$/.test(s)) {
+      const [ddStr, monStr, yyStr] = s.split(/\s+/);
+      const bulanIdx = BULAN_ID.findIndex((b) => b.toLowerCase() === monStr.toLowerCase());
+      if (bulanIdx === -1) return null;
+      d = Number(ddStr);
+      m = bulanIdx + 1;
+      const yyNum = Number(yyStr);
+      y = yyStr.length === 2 ? (yyNum <= 49 ? 2000 + yyNum : 1900 + yyNum) : yyNum;
     } else {
       return null;
     }
@@ -81,23 +89,20 @@
     return { y, m, d };
   }
 
-  function formatDDMMYY(p) {
-    const dd = String(p.d).padStart(2, '0');
-    const mm = BULAN_ID[p.m - 1];
-    const yy = String(p.y).slice(-2).padStart(2, '0');
-    return `${dd}/${mm}/${yy}`;
+  function formatTanggalIndo(p) {
+    return `${p.d} ${BULAN_ID[p.m - 1]} ${p.y}`;
   }
 
   function formatTanggalLahir(str) {
     const p = parseDateParts(str);
     if (!p) return str || '';
-    return formatDDMMYY(p);
+    return formatTanggalIndo(p);
   }
 
   function formatTanggalSurat(str) {
     const p = parseDateParts(str);
     if (!p) return str || '';
-    return formatDDMMYY(p);
+    return formatTanggalIndo(p);
   }
 
   function validateNIK(nik) {
@@ -112,7 +117,7 @@
     if (!pihak) return { [label]: `Data ${label} wajib diisi` };
     if (!String(pihak.nama || '').trim()) errs.nama = `Nama ${label} wajib diisi`;
     if (!String(pihak.tempat_lahir || '').trim()) errs.tempat_lahir = `Tempat lahir ${label} wajib diisi`;
-    if (!parseDateParts(pihak.tanggal_lahir)) errs.tanggal_lahir = `Tanggal lahir ${label} tidak valid (DD/MM/YY)`;
+    if (!parseDateParts(pihak.tanggal_lahir)) errs.tanggal_lahir = `Tanggal lahir ${label} tidak valid (contoh: 23 Mei 1998)`;
     const nikErr = validateNIK(pihak.nik);
     if (nikErr) errs.nik = nikErr;
     if (!String(pihak.agama || '').trim()) errs.agama = `Agama ${label} wajib diisi`;

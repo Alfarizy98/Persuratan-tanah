@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tobadak-surat-v10';
+const CACHE_NAME = 'tobadak-surat-v11';
 const ASSETS = [
   './',
   './index.html',

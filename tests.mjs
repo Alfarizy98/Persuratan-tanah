@@ -24,12 +24,12 @@ test('terbilang dan formatRupiah dari ribuan sampai miliar', () => {
 });
 
 test('format tanggal surat dan tanggal lahir', () => {
-  assert.equal(U.formatTanggalSurat('2026-11-16'), '16/November/26');
-  assert.equal(U.formatTanggalLahir('1990-05-03'), '03/Mei/90');
-  assert.equal(U.formatTanggalSurat('30/11/26'), '30/November/26');
-  assert.equal(U.formatTanggalLahir('03/Mei/90'), '03/Mei/90');
-  assert.deepEqual(U.parseDateParts('03/Mei/90'), { y: 1990, m: 5, d: 3 });
-  assert.deepEqual(U.parseDateParts('30/November/26'), { y: 2026, m: 11, d: 30 });
+  assert.equal(U.formatTanggalSurat('2026-11-16'), '16 November 2026');
+  assert.equal(U.formatTanggalLahir('1998-05-23'), '23 Mei 1998');
+  assert.equal(U.formatTanggalSurat('30/11/26'), '30 November 2026');
+  assert.equal(U.formatTanggalLahir('23 Mei 1998'), '23 Mei 1998');
+  assert.deepEqual(U.parseDateParts('23 Mei 1998'), { y: 1998, m: 5, d: 23 });
+  assert.deepEqual(U.parseDateParts('30 November 2026'), { y: 2026, m: 11, d: 30 });
 });
 
 test('validasi NIK tepat 16 digit angka', () => {
@@ -171,6 +171,6 @@ test('render nomor dan tanggal registrasi pada semua jenis surat', () => {
   for (const jenis of ['ganti_rugi', 'hibah', 'sporadik']) {
     const html = T.renderLetter(jenis, data, settings);
     assert.match(html, /140\/012\/TBD\/XI\/2026/);
-    assert.match(html, /30\/November\/26/);
+    assert.match(html, /30 November 2026/);
   }
 });
