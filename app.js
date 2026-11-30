@@ -63,7 +63,9 @@
           ],
       penutup: {
         tempat: s.desa || 'Tobadak',
-        tanggal: today
+        tanggal: today,
+        no_reg: '',
+        tgl_reg: ''
       }
     };
     return base;
@@ -260,6 +262,11 @@
     return `
       ${renderField('Tempat Surat', 'penutup.tempat')}
       ${renderField('Tanggal Surat', 'penutup.tanggal', { type: 'date' })}
+      <hr style="border:0; border-top:1px solid var(--border); margin:0.75rem 0;" />
+      <div class="field-grid-2">
+        ${renderField('Nomor Registrasi (opsional)', 'penutup.no_reg', { placeholder: 'Contoh: 140/012/TBD/XI/2026' })}
+        ${renderField('Tanggal Registrasi (opsional)', 'penutup.tgl_reg', { type: 'date' })}
+      </div>
       <div class="field-hint">Nama Kepala Desa pada surat mengikuti Pengaturan: <strong>${U.escapeHtml(state.settings.nama_kades)}</strong>.</div>
     `;
   }

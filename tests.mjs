@@ -151,3 +151,22 @@ test('salin data pihak II, transaksi, batas, dan perolehan dari Ganti Rugi & Hib
   assert.deepEqual(partial.batas, { utara: 'Ali', timur: 'Jalan', selatan: 'Kantor', barat: 'Parit' });
   assert.deepEqual(partial.perolehan, { cara: 'Warisan', dari: 'Awal', tahun: '2000' });
 });
+
+test('render nomor dan tanggal registrasi pada semua jenis surat', () => {
+  const settings = { nama_kades: 'KORNELIUS', desa: 'Tobadak', kecamatan: 'Tobadak', kabupaten: 'Mamuju Tengah' };
+  const data = {
+    pihak1: { nama: 'A' },
+    pihak2: { nama: 'B' },
+    objek: { luas: '100' },
+    batas: { utara: 'U', timur: 'T', selatan: 'S', barat: 'B' },
+    perolehan: { cara: 'Ganti Rugi', dari: 'A', tahun: '2026' },
+    saksi: [{}, {}, {}, {}],
+    penutup: { tempat: 'Tobadak', tanggal: '2026-11-30', no_reg: '140/012/TBD/XI/2026', tgl_reg: '2026-11-30' }
+  };
+
+  for (const jenis of ['ganti_rugi', 'hibah', 'sporadik']) {
+    const html = T.renderLetter(jenis, data, settings);
+    assert.match(html, /140\/012\/TBD\/XI\/2026/);
+    assert.match(html, /30 November 2026/);
+  }
+});

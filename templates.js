@@ -80,15 +80,17 @@
     `;
   }
 
-  function renderFooterKades(settings, isCentered = false) {
+  function renderFooterKades(settings, isCentered = false, penutup = {}) {
     const kades = upperOrDots(settings?.nama_kades || 'KORNELIUS');
     const desa = U.escapeHtml(settings?.desa || 'Tobadak');
+    const noReg = String(penutup?.no_reg || '').trim();
+    const tglReg = penutup?.tgl_reg ? U.formatTanggalSurat(penutup.tgl_reg) : '';
     if (isCentered) {
       return `
         <div class="kades-block kades-centered">
           <div class="reg-plain">
-            <div><span class="reg-lbl">No</span>:</div>
-            <div><span class="reg-lbl">Tanggal</span>:</div>
+            <div><span class="reg-lbl">No</span>: ${noReg ? U.escapeHtml(noReg) : ''}</div>
+            <div><span class="reg-lbl">Tanggal</span>: ${tglReg ? U.escapeHtml(tglReg) : ''}</div>
           </div>
           <div class="kades-sign">
             <div>Mengetahui</div>
@@ -102,8 +104,8 @@
     return `
       <div class="kades-block">
         <div class="reg-box">
-          <div>Nomor &nbsp;&nbsp;&nbsp;: ..............................</div>
-          <div>Tanggal &nbsp;: ..............................</div>
+          <div>Nomor &nbsp;&nbsp;&nbsp;: ${noReg ? U.escapeHtml(noReg) : '..............................'}</div>
+          <div>Tanggal &nbsp;: ${tglReg ? U.escapeHtml(tglReg) : '..............................'}</div>
         </div>
         <div class="kades-sign">
           <div>Mengetahui,</div>
@@ -185,7 +187,7 @@
 
       ${renderSignAndWitnesses(data, settings)}
 
-      ${renderFooterKades(settings, true)}
+      ${renderFooterKades(settings, true, data.penutup)}
     `;
     return wrapPage(body, settings);
   }
@@ -232,7 +234,7 @@
 
       ${renderSignAndWitnesses(data, settings)}
 
-      ${renderFooterKades(settings, true)}
+      ${renderFooterKades(settings, true, data.penutup)}
     `;
     return wrapPage(body, settings);
   }
@@ -296,7 +298,7 @@
         </div>
       </div>
 
-      ${renderFooterKades(settings)}
+      ${renderFooterKades(settings, false, data.penutup)}
     `;
     return wrapPage(body, settings);
   }
