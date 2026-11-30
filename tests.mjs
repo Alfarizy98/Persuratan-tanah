@@ -90,3 +90,64 @@ test('arsip sementara kedaluwarsa otomatis setelah 72 jam & verifikasi PIN', asy
   await S.setPin('5678', mem);
   assert.equal(await S.verifyPin('5678', mem), true);
 });
+
+test('salin data pihak II, transaksi, batas, dan perolehan dari Ganti Rugi & Hibah ke Sporadik', () => {
+  const target = {
+    pihak1: { nama: 'Lama', tempat_lahir: '', tanggal_lahir: '', nik: '', agama: 'Islam', pekerjaan: '', alamat: '' },
+    objek: { dusun: '', rt: '', desa: 'Tobadak', kecamatan: 'Tobadak', kabupaten: 'Mamuju Tengah', njb: '123', status_tanah: 'Tanah Negara', penggunaan: 'Kebun', luas: '' },
+    perolehan: { cara: 'Warisan', dari: 'Awal', tahun: '2000' },
+    batas: { utara: '', timur: '', selatan: '', barat: '' }
+  };
+
+  const draftGantiRugi = {
+    jenis: 'ganti_rugi',
+    data: {
+      pihak1: { nama: 'Penjual Satu' },
+      pihak2: {
+        nama: 'Pembeli Dua', tempat_lahir: 'Tobadak', tanggal_lahir: '1990-01-10',
+        nik: '7606011001900001', agama: 'Islam', pekerjaan: 'Petani', alamat: 'Dusun Maju'
+      },
+      objek: {
+        jenis_tanah: 'Tanah Pekarangan', luas: '450', rt: '03', dusun: 'Maju',
+        desa: 'Tobadak', kecamatan: 'Tobadak', kabupaten: 'Mamuju Tengah', tahun: '2024', harga: '50000000'
+      },
+      batas: { utara: 'Jalan', timur: 'Budi', selatan: 'Sungai', barat: 'Sari' }
+    }
+  };
+
+  const copiedGR = U.copyToSporadikData(target, draftGantiRugi);
+  assert.equal(copiedGR.pihak1.nama, 'Pembeli Dua');
+  assert.equal(copiedGR.pihak1.nik, '7606011001900001');
+  assert.equal(copiedGR.objek.luas, '450');
+  assert.equal(copiedGR.objek.dusun, 'Maju');
+  assert.equal(copiedGR.objek.rt, '03');
+  assert.equal(copiedGR.objek.penggunaan, 'Pekarangan');
+  assert.equal(copiedGR.objek.njb, '123');
+  assert.deepEqual(copiedGR.batas, { utara: 'Jalan', timur: 'Budi', selatan: 'Sungai', barat: 'Sari' });
+  assert.deepEqual(copiedGR.perolehan, { cara: 'Ganti Rugi', dari: 'Penjual Satu', tahun: '2024' });
+
+  const draftHibah = {
+    jenis: 'hibah',
+    data: {
+      pihak1: { nama: 'Pemberi Hibah' },
+      pihak2: { nama: 'Penerima Hibah', tempat_lahir: 'Mamuju', tanggal_lahir: '1995-05-05', nik: '7606010505950002', agama: 'Kristen', pekerjaan: 'Wiraswasta', alamat: 'Dusun Indah' },
+      objek: { luas: '600', rt: '01', dusun: 'Indah', desa: 'Tobadak', kecamatan: 'Tobadak', kabupaten: 'Mamuju Tengah', tahun: '2023' },
+      batas: { utara: 'Ali', timur: 'Jalan', selatan: 'Kantor', barat: 'Parit' }
+    }
+  };
+
+  const copiedHibah = U.copyToSporadikData(target, draftHibah);
+  assert.equal(copiedHibah.pihak1.nama, 'Penerima Hibah');
+  assert.deepEqual(copiedHibah.perolehan, { cara: 'Hibah', dari: 'Pemberi Hibah', tahun: '2023' });
+
+  const partial = U.copyToSporadikData(target, draftHibah, {
+    pihak2: true,
+    transaksi: false,
+    batas: true,
+    perolehan: false
+  });
+  assert.equal(partial.pihak1.nama, 'Penerima Hibah');
+  assert.equal(partial.objek.luas, '');
+  assert.deepEqual(partial.batas, { utara: 'Ali', timur: 'Jalan', selatan: 'Kantor', barat: 'Parit' });
+  assert.deepEqual(partial.perolehan, { cara: 'Warisan', dari: 'Awal', tahun: '2000' });
+});

@@ -280,6 +280,7 @@
 
   function renderEditor() {
     $('editor-title').textContent = JENIS_LABEL[state.jenis];
+    $('btn-copy-sporadik').classList.toggle('hidden', state.jenis !== 'sporadik');
     const steps = getSteps();
     $('step-tabs').innerHTML = steps.map((label, idx) =>
       `<button class="step-tab ${idx === state.step ? 'active' : ''}" data-step="${idx}">${idx + 1}. ${label}</button>`
@@ -422,6 +423,38 @@
       el._items = items;
     }
     $('modal-copy').classList.remove('hidden');
+  }
+
+  function openCopySporadikModal() {
+    const drafts = S.loadDrafts().filter((d) => d.jenis === 'ganti_rugi' || d.jenis === 'hibah');
+    const el = $('copy-sporadik-list');
+    ['copy-sp-pihak2', 'copy-sp-transaksi', 'copy-sp-batas', 'copy-sp-perolehan'].forEach((id) => {
+      $(id).checked = true;
+    });
+    if (drafts.length === 0) {
+      el.innerHTML = '<p style="font-size:0.8rem; color:var(--muted);">Belum ada draf Surat Ganti Rugi atau Surat Hibah di Arsip Sementara.</p>';
+      el._drafts = [];
+    } else {
+      el._drafts = drafts;
+      el.innerHTML = drafts.map((d, idx) => {
+        const p2Nama = d.data?.pihak2?.nama || 'Pihak II belum diisi';
+        const p1Nama = d.data?.pihak1?.nama || 'Pihak I belum diisi';
+        const luas = d.data?.objek?.luas ? `${d.data.objek.luas} m²` : '-';
+        const tahun = d.data?.objek?.tahun || '-';
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.6rem 0; border-bottom:1px solid var(--border);">
+            <div style="font-size:0.8rem; line-height:1.35;">
+              <div><strong>${U.escapeHtml(JENIS_LABEL[d.jenis])}</strong></div>
+              <div style="color:var(--muted);">
+                Pihak II: ${U.escapeHtml(p2Nama)} · Dari: ${U.escapeHtml(p1Nama)} · Luas: ${U.escapeHtml(luas)} · Tahun: ${U.escapeHtml(tahun)}
+              </div>
+            </div>
+            <button class="btn btn-sm btn-primary" style="flex-shrink:0;" data-copy-sp-idx="${idx}">Salin ke Sporadik</button>
+          </div>
+        `;
+      }).join('');
+    }
+    $('modal-copy-sporadik').classList.remove('hidden');
   }
 
   function checkPinGate() {
@@ -593,6 +626,29 @@
       if (!item) return;
       state.data[target] = JSON.parse(JSON.stringify(item.pihak));
       $('modal-copy').classList.add('hidden');
+      renderEditor();
+    });
+
+    // Copy to Sporadik modal
+    $('btn-copy-sporadik').addEventListener('click', openCopySporadikModal);
+    $('btn-close-copy-sporadik').addEventListener('click', () => $('modal-copy-sporadik').classList.add('hidden'));
+    $('copy-sporadik-list').addEventListener('click', (e) => {
+      const idx = e.target.getAttribute('data-copy-sp-idx');
+      if (idx == null) return;
+      const draft = $('copy-sporadik-list')._drafts?.[Number(idx)];
+      if (!draft) return;
+      const options = {
+        pihak2: $('copy-sp-pihak2').checked,
+        transaksi: $('copy-sp-transaksi').checked,
+        batas: $('copy-sp-batas').checked,
+        perolehan: $('copy-sp-perolehan').checked
+      };
+      if (!options.pihak2 && !options.transaksi && !options.batas && !options.perolehan) {
+        alert('Pilih minimal satu bagian data yang ingin disalin.');
+        return;
+      }
+      state.data = U.copyToSporadikData(state.data, draft, options);
+      $('modal-copy-sporadik').classList.add('hidden');
       renderEditor();
     });
 

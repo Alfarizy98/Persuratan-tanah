@@ -173,6 +173,65 @@
       .replace(/"/g, '&quot;');
   }
 
+  function copyToSporadikData(targetData, sourceDraft, options = {}) {
+    const out = JSON.parse(JSON.stringify(targetData || {}));
+    if (!sourceDraft || (sourceDraft.jenis !== 'ganti_rugi' && sourceDraft.jenis !== 'hibah')) {
+      return out;
+    }
+
+    const src = sourceDraft.data || {};
+    const opts = {
+      pihak2: options.pihak2 !== false,
+      transaksi: options.transaksi !== false,
+      batas: options.batas !== false,
+      perolehan: options.perolehan !== false
+    };
+
+    if (opts.pihak2 && src.pihak2) {
+      out.pihak1 = {
+        nama: src.pihak2.nama || '',
+        tempat_lahir: src.pihak2.tempat_lahir || '',
+        tanggal_lahir: src.pihak2.tanggal_lahir || '',
+        nik: src.pihak2.nik || '',
+        agama: src.pihak2.agama || 'Islam',
+        pekerjaan: src.pihak2.pekerjaan || '',
+        alamat: src.pihak2.alamat || ''
+      };
+    }
+
+    if (opts.transaksi && src.objek) {
+      out.objek = out.objek || {};
+      ['dusun', 'rt', 'desa', 'kecamatan', 'kabupaten', 'luas'].forEach((k) => {
+        if (src.objek[k] !== undefined && src.objek[k] !== '') {
+          out.objek[k] = src.objek[k];
+        }
+      });
+      if (sourceDraft.jenis === 'ganti_rugi' && src.objek.jenis_tanah) {
+        const cleaned = String(src.objek.jenis_tanah).replace(/^Tanah\s+/i, '').trim();
+        if (cleaned) out.objek.penggunaan = cleaned;
+      }
+    }
+
+    if (opts.batas && src.batas) {
+      out.batas = {
+        utara: src.batas.utara || '',
+        timur: src.batas.timur || '',
+        selatan: src.batas.selatan || '',
+        barat: src.batas.barat || ''
+      };
+    }
+
+    if (opts.perolehan) {
+      out.perolehan = {
+        cara: sourceDraft.jenis === 'hibah' ? 'Hibah' : 'Ganti Rugi',
+        dari: src.pihak1?.nama || '',
+        tahun: src.objek?.tahun || ''
+      };
+    }
+
+    return out;
+  }
+
   const api = {
     terbilang,
     formatRupiah,
@@ -182,7 +241,8 @@
     validateNIK,
     validateForm,
     formatSisaWaktu,
-    escapeHtml
+    escapeHtml,
+    copyToSporadikData
   };
 
   if (typeof module !== 'undefined' && module.exports) {
