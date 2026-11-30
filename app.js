@@ -403,10 +403,10 @@
       const items = [];
       drafts.forEach((d) => {
         if (d.data?.pihak1?.nama) {
-          items.push({ label: `${d.data.pihak1.nama} (Pihak I – ${JENIS_LABEL[d.jenis]})`, pihak: d.data.pihak1 });
+          items.push({ label: `${d.data.pihak1.nama} (Pihak I – ${JENIS_LABEL[d.jenis]})`, pihak: d.data.pihak1, role: 'pihak1', draft: d });
         }
         if (d.data?.pihak2?.nama) {
-          items.push({ label: `${d.data.pihak2.nama} (Pihak II – ${JENIS_LABEL[d.jenis]})`, pihak: d.data.pihak2 });
+          items.push({ label: `${d.data.pihak2.nama} (Pihak II – ${JENIS_LABEL[d.jenis]})`, pihak: d.data.pihak2, role: 'pihak2', draft: d });
         }
       });
       el.innerHTML = items.length === 0
@@ -624,7 +624,11 @@
       if (idx == null || !target) return;
       const item = $('copy-list')._items?.[Number(idx)];
       if (!item) return;
-      state.data[target] = JSON.parse(JSON.stringify(item.pihak));
+      if (state.jenis === 'sporadik' && target === 'pihak1' && item.role === 'pihak2' && (item.draft?.jenis === 'ganti_rugi' || item.draft?.jenis === 'hibah')) {
+        state.data = U.copyToSporadikData(state.data, item.draft);
+      } else {
+        state.data[target] = JSON.parse(JSON.stringify(item.pihak));
+      }
       $('modal-copy').classList.add('hidden');
       renderEditor();
     });
