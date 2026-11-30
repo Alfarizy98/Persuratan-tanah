@@ -24,9 +24,9 @@ test('terbilang dan formatRupiah dari ribuan sampai miliar', () => {
 });
 
 test('format tanggal surat dan tanggal lahir', () => {
-  assert.equal(U.formatTanggalSurat('2026-11-16'), '16/11/26');
-  assert.equal(U.formatTanggalLahir('1990-05-03'), '03/05/90');
-  assert.equal(U.formatTanggalSurat('30/11/26'), '30/11/26');
+  assert.equal(U.formatTanggalSurat('2026-11-16'), '16/November/26');
+  assert.equal(U.formatTanggalLahir('1990-05-03'), '03/Mei/90');
+  assert.equal(U.formatTanggalSurat('30/11/26'), '30/November/26');
 });
 
 test('validasi NIK tepat 16 digit angka', () => {
@@ -168,6 +168,6 @@ test('render nomor dan tanggal registrasi pada semua jenis surat', () => {
   for (const jenis of ['ganti_rugi', 'hibah', 'sporadik']) {
     const html = T.renderLetter(jenis, data, settings);
     assert.match(html, /140\/012\/TBD\/XI\/2026/);
-    assert.match(html, /30\/11\/26/);
+    assert.match(html, /30\/November\/26/);
   }
 });

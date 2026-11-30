@@ -75,7 +75,7 @@
 
   function formatDDMMYY(p) {
     const dd = String(p.d).padStart(2, '0');
-    const mm = String(p.m).padStart(2, '0');
+    const mm = BULAN_ID[p.m - 1];
     const yy = String(p.y).slice(-2).padStart(2, '0');
     return `${dd}/${mm}/${yy}`;
   }
