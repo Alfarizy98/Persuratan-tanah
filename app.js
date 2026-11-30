@@ -103,7 +103,10 @@
     const val = getByPath(state.data, path) ?? '';
     const type = opts.type || 'text';
     const placeholder = opts.placeholder || '';
-    const extraAttr = opts.maxlength ? `maxlength="${opts.maxlength}"` : '';
+    const extraAttr = [
+      opts.maxlength ? `maxlength="${opts.maxlength}"` : '',
+      opts.step ? `step="${opts.step}"` : ''
+    ].filter(Boolean).join(' ');
     let inputHtml = '';
     if (type === 'select') {
       const options = (opts.options || []).map((o) => `<option value="${U.escapeHtml(o)}" ${val === o ? 'selected' : ''}>${U.escapeHtml(o)}</option>`).join('');
@@ -166,7 +169,7 @@
             ${renderField('No. Sertifikat (opsional)', 'objek.no_sertifikat')}
           </div>
           <div class="field-grid-2">
-            ${renderField('Luas Tanah (m²)', 'objek.luas', { type: 'number', placeholder: 'Contoh: 325' })}
+            ${renderField('Luas Tanah (m²)', 'objek.luas', { type: 'number', step: 'any', placeholder: 'Contoh: 325' })}
             ${renderField('Tahun Transaksi', 'objek.tahun', { type: 'number' })}
           </div>
           ${renderField('Harga Ganti Rugi (Rp)', 'objek.harga', { type: 'number', isHarga: true, placeholder: 'Contoh: 70000000' })}
@@ -184,7 +187,7 @@
       if (j === 'hibah') {
         return `
           <div class="field-grid-2">
-            ${renderField('Luas Tanah (m²)', 'objek.luas', { type: 'number', placeholder: 'Contoh: 400' })}
+            ${renderField('Luas Tanah (m²)', 'objek.luas', { type: 'number', step: 'any', placeholder: 'Contoh: 400' })}
             ${renderField('Tahun Hibah', 'objek.tahun', { type: 'number' })}
           </div>
           <div class="field-grid-2">
@@ -216,7 +219,7 @@
           ${renderField('Status Tanah', 'objek.status_tanah', { placeholder: 'Tanah Negara' })}
           ${renderField('Digunakan Untuk', 'objek.penggunaan', { placeholder: 'Kebun / Pekarangan' })}
         </div>
-        ${renderField('Luas Tanah (m²)', 'objek.luas', { type: 'number' })}
+        ${renderField('Luas Tanah (m²)', 'objek.luas', { type: 'number', step: 'any' })}
         <hr style="border:0; border-top:1px solid var(--border); margin:0.75rem 0;" />
         <div class="field-grid-2">
           ${renderField('Cara Perolehan', 'perolehan.cara', { type: 'select', options: ['Ganti Rugi', 'Hibah', 'Warisan', 'Pembukaan Lahan', 'Lainnya'] })}
@@ -381,7 +384,13 @@
       return;
     }
     errBox.classList.add('hidden');
-    if (state.draftId) saveCurrentDraft('dicetak');
+    if (state.draftId) {
+      try {
+        saveCurrentDraft('dicetak');
+      } catch (err) {
+        alert(err.message);
+      }
+    }
     $('print-area').innerHTML = T.renderLetter(state.jenis, state.data, state.settings);
     window.print();
     if (state.draftId) {
@@ -389,14 +398,18 @@
     }
   }
 
+  let pendingResetLogo = false;
+
   function openSettings() {
     const s = state.settings;
+    pendingResetLogo = false;
     $('set-kades').value = s.nama_kades || '';
     $('set-desa').value = s.desa || '';
     $('set-kecamatan').value = s.kecamatan || '';
     $('set-kabupaten').value = s.kabupaten || '';
     $('set-kadus').value = s.preset_saksi?.[0]?.nama || '';
     $('set-rt').value = s.preset_saksi?.[1]?.nama || '';
+    $('set-logo-file').value = '';
     $('set-new-pin').value = '';
     $('modal-settings').classList.remove('hidden');
   }
@@ -601,15 +614,21 @@
       } else if (dupId) {
         const d = drafts.find((x) => x.id === dupId);
         if (!d) return;
-        S.saveDraft({ jenis: d.jenis, judul: d.judul + ' (Salinan)', data: JSON.parse(JSON.stringify(d.data)) });
-        renderArchive();
-        updateTopbar();
+        try {
+          S.saveDraft({ jenis: d.jenis, judul: d.judul + ' (Salinan)', data: JSON.parse(JSON.stringify(d.data)) });
+          renderArchive();
+          updateTopbar();
+        } catch (err) {
+          alert(err.message);
+        }
       } else if (printId) {
         const d = drafts.find((x) => x.id === printId);
         if (!d) return;
         state.jenis = d.jenis;
         state.draftId = d.id;
+        state.step = 0;
         state.data = JSON.parse(JSON.stringify(d.data));
+        $('form-errors').classList.add('hidden');
         showView('editor');
         renderEditor();
         printLetter();
@@ -664,11 +683,15 @@
     });
 
     // Settings modal
-    $('btn-close-settings').addEventListener('click', () => $('modal-settings').classList.add('hidden'));
-    $('btn-reset-logo').addEventListener('click', () => {
-      state.settings.logo_watermark = '';
+    $('btn-close-settings').addEventListener('click', () => {
+      pendingResetLogo = false;
       $('set-logo-file').value = '';
-      alert('Logo dikembalikan ke default (klik Simpan Pengaturan).');
+      $('modal-settings').classList.add('hidden');
+    });
+    $('btn-reset-logo').addEventListener('click', () => {
+      pendingResetLogo = true;
+      $('set-logo-file').value = '';
+      alert('Logo akan dikembalikan ke default setelah Anda klik Simpan.');
     });
     $('btn-save-settings').addEventListener('click', async () => {
       const file = $('set-logo-file').files?.[0];
@@ -687,6 +710,9 @@
             { nama: $('set-rt').value.trim(), jabatan: 'Ketua RT' }
           ];
           if (logoDataUrl !== undefined) state.settings.logo_watermark = logoDataUrl;
+          else if (pendingResetLogo) state.settings.logo_watermark = '';
+          pendingResetLogo = false;
+          $('set-logo-file').value = '';
           S.saveSettings(state.settings);
           const newPin = $('set-new-pin').value.trim();
           if (newPin) await S.setPin(newPin);

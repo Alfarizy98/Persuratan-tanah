@@ -54,11 +54,11 @@
     let y, m, d;
     if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
       [y, m, d] = s.split('-').map(Number);
-    } else if (/^\d{2}-\d{2}-\d{4}$/.test(s)) {
+    } else if (/^\d{1,2}-\d{1,2}-\d{4}$/.test(s)) {
       [d, m, y] = s.split('-').map(Number);
-    } else if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) {
+    } else if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)) {
       [d, m, y] = s.split('/').map(Number);
-    } else if (/^\d{2}\/\d{2}\/\d{2}$/.test(s)) {
+    } else if (/^\d{1,2}\/\d{1,2}\/\d{2}$/.test(s)) {
       const [dd, mm, yy] = s.split('/').map(Number);
       d = dd;
       m = mm;

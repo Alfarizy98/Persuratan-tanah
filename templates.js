@@ -46,7 +46,7 @@
 
   function renderSignAndWitnesses(data, settings) {
     const tempat = U.escapeHtml(data.penutup?.tempat || settings?.desa || 'Tobadak');
-    const tanggal = data.penutup?.tanggal ? U.formatTanggalSurat(data.penutup.tanggal) : '<span class="dots">................</span>';
+    const tanggal = data.penutup?.tanggal ? U.escapeHtml(U.formatTanggalSurat(data.penutup.tanggal)) : '<span class="dots">................</span>';
     const saksi = data.saksi || [{}, {}, {}, {}];
     const defaultRoles = ['Kepala Dusun', 'Ketua RT', 'Saksi Pihak I', 'Saksi Pihak II'];
 
@@ -149,9 +149,6 @@
     const terbilangFmt = hargaNum > 0 ? U.terbilang(hargaNum) : '<span class="dots">........................</span>';
     const noSertifikat = String(data.objek?.no_sertifikat || '').trim();
     const sertifikatClause = noSertifikat ? ` (No. Sertifikat: ${U.escapeHtml(noSertifikat)})` : '';
-    const tempat = U.escapeHtml(data.penutup?.tempat || settings?.desa || 'Tobadak');
-    const tanggal = data.penutup?.tanggal ? U.formatTanggalSurat(data.penutup.tanggal) : '<span class="dots">................</span>';
-    const saksi = data.saksi || [{}, {}, {}, {}];
 
     const body = `
       <h1 class="doc-title">SURAT KETERANGAN GANTI RUGI TANAH</h1>
@@ -199,9 +196,6 @@
     const kec = U.escapeHtml(data.objek?.kecamatan || settings?.kecamatan || 'Tobadak');
     const kab = U.escapeHtml(data.objek?.kabupaten || settings?.kabupaten || 'Mamuju Tengah');
     const luas = data.objek?.luas ? `${U.escapeHtml(data.objek.luas)} m²` : '<span class="dots">......</span> m²';
-    const tempat = U.escapeHtml(data.penutup?.tempat || settings?.desa || 'Tobadak');
-    const tanggal = data.penutup?.tanggal ? U.formatTanggalSurat(data.penutup.tanggal) : '<span class="dots">................</span>';
-    const saksi = data.saksi || [{}, {}, {}, {}];
 
     const body = `
       <h1 class="doc-title">SURAT KETERANGAN HIBAH TANAH</h1>
@@ -248,7 +242,7 @@
     const kab = U.escapeHtml(data.objek?.kabupaten || settings?.kabupaten || 'Mamuju Tengah');
     const luas = data.objek?.luas ? `${U.escapeHtml(data.objek.luas)} m²` : '<span class="dots">......</span> m²';
     const tempat = U.escapeHtml(data.penutup?.tempat || settings?.desa || 'Tobadak');
-    const tanggal = data.penutup?.tanggal ? U.formatTanggalSurat(data.penutup.tanggal) : '<span class="dots">................</span>';
+    const tanggal = data.penutup?.tanggal ? U.escapeHtml(U.formatTanggalSurat(data.penutup.tanggal)) : '<span class="dots">................</span>';
     const saksi = data.saksi || [{}, {}];
 
     const body = `

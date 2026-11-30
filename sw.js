@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tobadak-surat-v15';
+const CACHE_NAME = 'tobadak-surat-v16';
 const ASSETS = [
   './',
   './index.html',
@@ -40,6 +40,24 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match(event.request, { ignoreSearch: true }).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  const url = new URL(event.request.url);
+  const isCodeAsset = /\.(html|js|css|webmanifest)$/i.test(url.pathname);
+
+  if (isCodeAsset) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request, { ignoreSearch: true }))
     );
     return;
   }

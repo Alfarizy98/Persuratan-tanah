@@ -30,6 +30,9 @@ test('format tanggal surat dan tanggal lahir', () => {
   assert.equal(U.formatTanggalLahir('23 Mei 1998'), '23 Mei 1998');
   assert.deepEqual(U.parseDateParts('23 Mei 1998'), { y: 1998, m: 5, d: 23 });
   assert.deepEqual(U.parseDateParts('30 November 2026'), { y: 2026, m: 11, d: 30 });
+  assert.deepEqual(U.parseDateParts('3/5/1998'), { y: 1998, m: 5, d: 3 });
+  assert.deepEqual(U.parseDateParts('3/5/98'), { y: 1998, m: 5, d: 3 });
+  assert.deepEqual(U.parseDateParts('3-5-1998'), { y: 1998, m: 5, d: 3 });
 });
 
 test('validasi NIK tepat 16 digit angka', () => {
@@ -172,5 +175,12 @@ test('render nomor dan tanggal registrasi pada semua jenis surat', () => {
     const html = T.renderLetter(jenis, data, settings);
     assert.match(html, /140\/012\/TBD\/XI\/2026/);
     assert.match(html, /30 November 2026/);
+  }
+
+  const xssData = { ...data, penutup: { ...data.penutup, tanggal: '<img src=x onerror=alert(1)>' } };
+  for (const jenis of ['ganti_rugi', 'hibah', 'sporadik']) {
+    const html = T.renderLetter(jenis, xssData, settings);
+    assert.doesNotMatch(html, /<img src=x/);
+    assert.match(html, /&lt;img src=x/);
   }
 });
