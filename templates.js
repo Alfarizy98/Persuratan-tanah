@@ -80,18 +80,12 @@
     `;
   }
 
-  function renderFooterKades(settings, isCentered = false, penutup = {}) {
+  function renderFooterKades(settings, isCentered = false) {
     const kades = upperOrDots(settings?.nama_kades || 'KORNELIUS');
     const desa = U.escapeHtml(settings?.desa || 'Tobadak');
-    const noReg = String(penutup?.no_reg || '').trim();
-    const tglReg = penutup?.tgl_reg ? U.formatTanggalSurat(penutup.tgl_reg) : '';
     if (isCentered) {
       return `
         <div class="kades-block kades-centered">
-          <div class="reg-plain">
-            <div><span class="reg-lbl">No</span>: ${noReg ? U.escapeHtml(noReg) : '..............................'}</div>
-            <div><span class="reg-lbl">Tanggal</span>: ${tglReg ? U.escapeHtml(tglReg) : '..............................'}</div>
-          </div>
           <div class="kades-sign">
             <div>Mengetahui</div>
             <div>Kepala Desa ${desa}</div>
@@ -102,11 +96,7 @@
       `;
     }
     return `
-      <div class="kades-block">
-        <div class="reg-box">
-          <div>Nomor &nbsp;&nbsp;&nbsp;: ${noReg ? U.escapeHtml(noReg) : '..............................'}</div>
-          <div>Tanggal &nbsp;: ${tglReg ? U.escapeHtml(tglReg) : '..............................'}</div>
-        </div>
+      <div class="kades-block kades-right">
         <div class="kades-sign">
           <div>Mengetahui,</div>
           <div>Kepala Desa ${desa}</div>
@@ -117,7 +107,18 @@
     `;
   }
 
-  function wrapPage(innerHtml, settings) {
+  function renderRegCorner(penutup = {}, labelNo = 'Nomor') {
+    const noReg = String(penutup?.no_reg || '').trim();
+    const tglReg = penutup?.tgl_reg ? U.formatTanggalSurat(penutup.tgl_reg) : '';
+    return `
+      <div class="reg-corner">
+        <div><span class="reg-lbl">${labelNo}</span>: ${noReg ? U.escapeHtml(noReg) : '..............................'}</div>
+        <div><span class="reg-lbl">Tanggal</span>: ${tglReg ? U.escapeHtml(tglReg) : '..............................'}</div>
+      </div>
+    `;
+  }
+
+  function wrapPage(innerHtml, settings, penutup = {}, labelNo = 'Nomor') {
     const wm = settings?.logo_watermark || DEFAULT_WATERMARK_SVG;
     return `
       <div class="sheet-page">
@@ -131,6 +132,7 @@
             <div class="sheet-content">
               ${innerHtml}
             </div>
+            ${renderRegCorner(penutup, labelNo)}
           </div>
         </div>
       </div>
@@ -187,9 +189,9 @@
 
       ${renderSignAndWitnesses(data, settings)}
 
-      ${renderFooterKades(settings, true, data.penutup)}
+      ${renderFooterKades(settings, true)}
     `;
-    return wrapPage(body, settings);
+    return wrapPage(body, settings, data.penutup, 'No');
   }
 
   function renderHibah(data, settings) {
@@ -234,9 +236,9 @@
 
       ${renderSignAndWitnesses(data, settings)}
 
-      ${renderFooterKades(settings, true, data.penutup)}
+      ${renderFooterKades(settings, true)}
     `;
-    return wrapPage(body, settings);
+    return wrapPage(body, settings, data.penutup, 'No');
   }
 
   function renderSporadik(data, settings) {
@@ -298,9 +300,9 @@
         </div>
       </div>
 
-      ${renderFooterKades(settings, false, data.penutup)}
+      ${renderFooterKades(settings, false)}
     `;
-    return wrapPage(body, settings);
+    return wrapPage(body, settings, data.penutup, 'Nomor');
   }
 
   function renderLetter(jenis, data, settings) {
