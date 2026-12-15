@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tobadak-surat-v16';
+const CACHE_NAME = 'tobadak-surat-v21';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const ASSETS = [
   './utils.js',
   './storage.js',
   './watermark-mamuju-tengah.png',
+  './bg-desa.svg',
   './Favicon.png',
   './icon-192.png',
   './icon-512.png',

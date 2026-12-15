@@ -81,6 +81,108 @@
     const drafts = S.loadDrafts();
     $('archive-count').textContent = drafts.length;
     $('brand-sub').textContent = `Desa ${state.settings.desa}, Kec. ${state.settings.kecamatan}, Kab. ${state.settings.kabupaten}`;
+    if (state.view === 'home') renderDashboard(drafts);
+  }
+
+  function renderDashboard(drafts = S.loadDrafts()) {
+    const now = Date.now();
+    $('hero-title').textContent = `Selamat datang di Desa ${state.settings.desa}`;
+    $('stat-drafts').textContent = drafts.length;
+    $('stat-warn').textContent = drafts.filter((d) => d.expires_at - now < 24 * 60 * 60 * 1000).length;
+    $('stat-printed').textContent = drafts.filter((d) => d.status === 'dicetak').length;
+    $('stat-kades').textContent = state.settings.nama_kades || 'KORNELIUS';
+
+    const recentEl = $('dash-recent');
+    if (drafts.length === 0) {
+      recentEl.innerHTML = '<div class="recent-empty">Belum ada draf. Draf yang disimpan akan muncul di sini selama 72 jam.</div>';
+      return;
+    }
+    recentEl.innerHTML = drafts.slice(0, 5).map((d) => {
+      const sisa = U.formatSisaWaktu(d.expires_at, now);
+      return `
+        <div class="recent-item">
+          <div style="min-width:0;">
+            <div class="recent-title">${U.escapeHtml(d.judul)}</div>
+            <span class="countdown-pill ${sisa.warning ? 'warn' : ''}" style="margin-top:0.3rem;">${sisa.text}</span>
+          </div>
+          <button class="btn btn-sm" style="flex-shrink:0;" data-arch-open="${d.id}">Buka</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const desktopMQ = window.matchMedia('(min-width: 1024px)');
+
+  // Sinkronkan label & status tombol ☰ dengan kondisi sidebar saat ini
+  function updateMenuButton() {
+    const btn = $('btn-sidebar');
+    let expanded;
+    let label;
+    if (desktopMQ.matches) {
+      expanded = !state.settings.sidebar_collapsed;
+      label = expanded ? 'Kecilkan menu' : 'Lebarkan menu';
+    } else {
+      expanded = $('sidebar').classList.contains('open');
+      label = expanded ? 'Tutup menu' : 'Buka menu';
+    }
+    btn.setAttribute('aria-expanded', String(expanded));
+    btn.setAttribute('aria-label', label);
+    btn.title = `${label} (Ctrl+B)`;
+  }
+
+  function setSidebarOpen(open) {
+    $('sidebar').classList.toggle('open', open);
+    $('sidebar-backdrop').classList.toggle('show', open);
+    updateMenuButton();
+  }
+
+  function applySidebarCollapsed(collapsed) {
+    document.documentElement.classList.toggle('sb-collapsed', collapsed);
+    // Saat hanya ikon, tampilkan nama menu sebagai tooltip
+    document.querySelectorAll('#sidebar .side-link').forEach((el) => {
+      const text = el.querySelector('span')?.textContent.trim() || '';
+      if (collapsed) el.title = el.disabled ? `${text} (segera hadir)` : text;
+      else el.removeAttribute('title');
+    });
+    updateMenuButton();
+  }
+
+  const JENIS_SINGKAT = { ganti_rugi: 'Ganti Rugi Tanah', hibah: 'Hibah Tanah', sporadik: 'Sporadik' };
+
+  function updatePageTitle() {
+    const el = $('page-title');
+    const title = state.view === 'archive'
+      ? 'Arsip Sementara'
+      : state.view === 'editor'
+        ? `Buat Surat  ›  ${JENIS_SINGKAT[state.jenis]}`
+        : 'Beranda';
+    if (el.textContent === title) return;
+    el.textContent = title;
+    el.classList.remove('swap');
+    void el.offsetWidth; // mulai ulang animasi
+    el.classList.add('swap');
+  }
+
+  function toggleSidebarCollapsed() {
+    if (!desktopMQ.matches) {
+      setSidebarOpen(!$('sidebar').classList.contains('open'));
+      return;
+    }
+    state.settings.sidebar_collapsed = !state.settings.sidebar_collapsed;
+    applySidebarCollapsed(state.settings.sidebar_collapsed);
+    try {
+      S.saveSettings(state.settings);
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  function updateSidebarActive() {
+    $('nav-home').classList.toggle('active', state.view === 'home');
+    $('nav-archive').classList.toggle('active', state.view === 'archive');
+    document.querySelectorAll('.side-link[data-new]').forEach((el) => {
+      el.classList.toggle('active', state.view === 'editor' && el.getAttribute('data-new') === state.jenis);
+    });
   }
 
   function showView(name) {
@@ -90,6 +192,10 @@
     });
     if (name === 'archive') renderArchive();
     updateTopbar();
+    updateSidebarActive();
+    updatePageTitle();
+    setSidebarOpen(false);
+    window.scrollTo(0, 0);
   }
 
   function getSteps() {
@@ -593,8 +699,8 @@
       $('modal-post-print').classList.add('hidden');
     });
 
-    // Archive actions
-    $('archive-list').addEventListener('click', (e) => {
+    // Archive actions (daftar arsip & draf terbaru di dashboard)
+    const handleArchiveClick = (e) => {
       const openId = e.target.getAttribute('data-arch-open');
       const dupId = e.target.getAttribute('data-arch-dup');
       const printId = e.target.getAttribute('data-arch-print');
@@ -639,7 +745,26 @@
           updateTopbar();
         }
       }
+    };
+    $('archive-list').addEventListener('click', handleArchiveClick);
+    $('dash-recent').addEventListener('click', handleArchiveClick);
+
+    // Sidebar & pintasan dashboard
+    $('btn-sidebar').addEventListener('click', toggleSidebarCollapsed);
+    $('sidebar-backdrop').addEventListener('click', () => setSidebarOpen(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $('sidebar').classList.contains('open')) setSidebarOpen(false);
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        toggleSidebarCollapsed();
+      }
     });
+    // Saat ukuran layar berpindah antara HP dan desktop, tutup laci & segarkan tombol ☰
+    desktopMQ.addEventListener('change', () => setSidebarOpen(false));
+    document.querySelectorAll('[data-goto]').forEach((btn) => {
+      btn.addEventListener('click', () => showView(btn.getAttribute('data-goto')));
+    });
+    $('nav-settings').addEventListener('click', () => setSidebarOpen(false));
 
     // Copy party modal
     $('btn-copy-party').addEventListener('click', openCopyPartyModal);
@@ -754,7 +879,9 @@
     $('preview-zoom').value = '0.4';
   }
   applyTheme(state.settings.theme);
+  applySidebarCollapsed(!!state.settings.sidebar_collapsed);
   updateTopbar();
+  updateSidebarActive();
   bindEvents();
   checkPinGate();
 

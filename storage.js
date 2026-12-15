@@ -16,6 +16,7 @@
     kabupaten: 'Mamuju Tengah',
     logo_watermark: '',
     theme: 'light',
+    sidebar_collapsed: false,
     preset_saksi: [
       { nama: '', jabatan: 'Kepala Dusun' },
       { nama: '', jabatan: 'Ketua RT' }
